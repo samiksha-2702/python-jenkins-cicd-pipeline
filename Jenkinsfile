@@ -19,7 +19,10 @@ pipeline {
         stage('Run Tests') {
             steps {
                 echo 'Running Python tests...'
-                sh 'bash run_tests.sh'
+                sh '''
+                    bash -o pipefail -c 'bash run_tests.sh 2>&1 | tee python-test.log'
+                    bash validate_logs.sh python-test.log
+                '''
             }
         }
 
@@ -33,7 +36,10 @@ pipeline {
         stage('Docker Test') {
             steps {
                 echo 'Running tests inside Docker container...'
-                sh 'docker run --rm python-cicd-task-manager'
+                sh '''
+                    bash -o pipefail -c 'docker run --rm python-cicd-task-manager 2>&1 | tee docker-test.log'
+                    bash validate_logs.sh docker-test.log
+                '''
             }
         }
     }
